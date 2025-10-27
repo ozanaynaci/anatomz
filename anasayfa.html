@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anatomoz - Ana Sayfa</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+      body {
+        background: #eef2f5;
+        color: #2c3e50;
+        overflow-x: hidden;
+      }
+
+      header {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: #6b0251;
+        color: #fff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 25px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+        z-index: 1000;
+      }
+      .menu-button {
+        font-size: 20px;
+        background: transparent;
+        color: #fff;
+        border: 2px solid #fff;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+      .menu-button:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      header h1 a {
+        font-weight: 800;
+        font-size: 24px;
+      }
+
+      .auth-links a {
+        font-weight: 600;
+        color: #f0a500;
+        text-decoration: none;
+        border: 2px solid #f0a500;
+        padding: 8px 16px;
+        border-radius: 25px;
+        margin-left: 10px;
+        transition: 0.3s;
+        background: transparent;
+      }
+
+      .auth-links a:hover {
+        background: #f0a500;
+        color: #6b0251;
+        border-color: #f0a500;
+        box-shadow: 0 0 10px rgba(240, 165, 0, 0.5);
+      }
+
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 220px;
+        height: 100vh;
+        background: #6b0251;
+        padding: 20px;
+        transition: transform 0.3s ease;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+      }
+      .sidebar.hidden {
+        transform: translateX(-100%);
+      }
+      .sidebar ul {
+        list-style: none;
+        margin-top: 20px;
+        flex-grow: 1;
+      }
+
+      .sidebar ul li {
+        margin: 30px 0;
+      }
+      .sidebar ul li a {
+        color: #fff;
+        text-decoration: none;
+        font-size: 15px;
+        transition: color 0.2s, transform 0.2s;
+        display: block;
+      }
+      .sidebar ul li a:hover {
+        color: #f0a500;
+        transform: translateX(5px);
+      }
+      .sidebar ul li a .fas {
+        margin-right: 10px;
+      }
+
+      /* Main */
+      .main {
+        padding-top: 100px;
+        padding-left: 40px;
+        padding-right: 40px;
+        padding-bottom: 40px;
+        margin-left: 220px;
+        transition: margin-left 0.3s ease;
+      }
+      .main.sidebar-hidden {
+        margin-left: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-weight: 700;
+        margin-bottom: 10px;
+      }
+      p {
+        margin-bottom: 15px;
+      }
+
+      .hero {
+        position: relative;
+        background: linear-gradient(135deg, #f0a500 0%, #ffc107 100%);
+        border-radius: 25px;
+        margin-bottom: 50px;
+        padding: 80px 40px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: radial-gradient(
+          circle at 10% 20%,
+          rgba(255, 255, 255, 0.1) 0%,
+          rgba(255, 255, 255, 0.05) 100%
+        );
+        opacity: 0.5;
+      }
+      .hero-text {
+        flex: 1;
+        min-width: 300px;
+        z-index: 10;
+      }
+      .hero-text h2 {
+        font-size: 44px;
+        color: #6b0251;
+        font-weight: 800;
+        line-height: 1.2;
+        text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+      }
+      .hero-text p {
+        font-size: 18px;
+        color: #2c2c2c;
+        margin-top: 20px;
+        font-weight: 600;
+      }
+      .hero-img {
+        flex: 1;
+        text-align: center;
+        min-width: 200px;
+        z-index: 10;
+        padding-left: 20px;
+      }
+      .hero-img img {
+        width: 300px;
+        height: auto;
+        animation: float 4s ease-in-out infinite;
+      }
+      @keyframes float {
+        0% {
+          transform: translateY(0px) rotate(-3deg);
+        }
+        50% {
+          transform: translateY(-15px) rotate(3deg);
+        }
+        100% {
+          transform: translateY(0px) rotate(-3deg);
+        }
+      }
+
+      /* Card Carousel */
+      .carousel-title {
+        font-size: 28px;
+        color: #6b0251;
+        margin-bottom: 25px;
+        font-weight: 700;
+        border-bottom: 3px solid #f0a500;
+        padding-bottom: 5px;
+        display: inline-block;
+      }
+      .card-carousel {
+        display: flex;
+        gap: 30px;
+        overflow: hidden;
+        perspective: 1500px;
+        padding-bottom: 20px;
+      }
+      .card {
+        flex: 0 0 280px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+          box-shadow 0.3s;
+        cursor: pointer;
+        transform-style: preserve-3d;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        border: 1px solid #ddd;
+      }
+      .card:hover {
+        transform: scale(1.08) translateY(-5px);
+        box-shadow: 0 25px 40px rgba(0, 0, 0, 0.2);
+        border-color: #f0a500;
+      }
+      .card img {
+        width: 140px;
+        height: 140px;
+        margin-bottom: 20px;
+        filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.1));
+      }
+      .card h3 {
+        color: #6b0251;
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+      .card p {
+        font-size: 15px;
+        color: #555;
+      }
+
+      /* Responsive */
+      @media (max-width: 992px) {
+        .hero-img img {
+          width: 250px;
+        }
+        .hero-text h2 {
+          font-size: 36px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .main {
+          margin-left: 0;
+          padding-top: 100px;
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .hero {
+          flex-direction: column;
+          text-align: center;
+          padding: 40px 20px;
+        }
+        .hero-img {
+          padding-left: 0;
+          margin-top: 30px;
+        }
+        .hero-img img {
+          width: 200px;
+        }
+        .hero-text h2 {
+          font-size: 30px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button class="menu-button" onclick="toggleSidebar()">☰</button>
+        <h1>
+          <a href="anasayfa.html" style="color: white; text-decoration: none"
+            >Anatomoz</a
+          >
+        </h1>
+      </div>
+      <nav class="auth-links">
+        <a href="giris.html">Giriş Yap</a>
+        <a href="kayit.html">Üye Ol</a>
+      </nav>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+      <ul>
+        <li>
+          <a href="anasayfa.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+        </li>
+        <li>
+          <a href="sözlük.html"><i class="fas fa-search"></i> Sözlük</a>
+        </li>
+        <li>
+          <a href="quizler.html"><i class="fas fa-pencil"></i> Quizler</a>
+        </li>
+        <li>
+          <a href="staj.html"><i class="fas fa-hospital"></i> Staj Rehberi</a>
+        </li>
+        <li>
+          <a href="pomodoro.html"><i class="fas fa-clock"></i> Pomodoro</a>
+        </li>
+        <li>
+          <a href="#"><i class="fas fa-info-circle"></i> Hakkında</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main" id="main">
+      <div class="hero">
+        <div class="hero-text">
+          <h2>
+            Tıp Eğitiminde
+            <span style="color: white; display: block">Dönüşüm Başlıyor!</span>
+          </h2>
+          <p>
+            Anatomoz, ders notlarından interaktif quizlere, **tıp yolculuğunda**
+            ihtiyacın olan her şeyi bir araya getiriyor.
+          </p>
+        </div>
+        <div class="hero-img">
+          <img
+            src="resim/—Pngtree—cute cartoon skeleton holding heart_17464833.png"
+            alt="Anatomoz İskelet Görseli"
+          />
+        </div>
+      </div>
+
+      <h2 class="carousel-title">Popüler Çalışma Alanları 🧠</h2>
+
+      <div class="card-carousel" id="carousel">
+        <div class="card">
+          <img src="resim/brain.png" alt="Beyin" />
+          <h3>Nöroanatomi</h3>
+          <p>Beyin anatomisini interaktif şekilde keşfet.</p>
+        </div>
+        <div class="card">
+          <img src="resim/heart.png" alt="Kalp" />
+          <h3>Kardiyoloji</h3>
+          <p>Kalp yapısı, fizyolojisi ve kan dolaşımını öğren.</p>
+        </div>
+        <div class="card">
+          <img src="resim/lungs.png" alt="Akciğer" />
+          <h3>Solunum Sistemi</h3>
+          <p>Akciğer fonksiyonlarını ve solunum yollarını incele.</p>
+        </div>
+        <div class="card" onclick="window.location.href='iskeletsistem.html'">
+          <img src="resim/iskelet.png " alt="İskelet" />
+          <h3>İskelet Sistemi</h3>
+          <p>İnsan iskeletini görsel ve interaktif olarak öğren.</p>
+        </div>
+        <div class="card" onclick="window.location.href='quizler.html'">
+          <img
+            src="resim/pngtree-sweet-cartoon-test-paper-with-smiley-face-and-marks-png-image_20136947.png"
+            alt="Quizler"
+          />
+          <h3>Bilgini Sına</h3>
+          <p>Ders konularını pekiştirmek için zorlu quizler.</p>
+        </div>
+        <div class="card">
+          <img src="resim/beyin.jpg" alt="Beyin" />
+          <h3>Nöroanatomi</h3>
+          <p>Beyin anatomisini interaktif şekilde keşfet.</p>
+        </div>
+        <div class="card">
+          <img src="resim/heart.png" alt="Kalp" />
+          <h3>Kardiyoloji</h3>
+          <p>Kalp yapısı, fizyolojisi ve kan dolaşımını öğren.</p>
+        </div>
+        <div class="card">
+          <img src="resim/lungs.png" alt="Akciğer" />
+          <h3>Solunum Sistemi</h3>
+          <p>Akciğer fonksiyonlarını ve solunum yollarını incele.</p>
+        </div>
+        <div class="card">
+          <img src="resim/skeleton.png" alt="İskelet" />
+          <h3>İskelet Sistemi</h3>
+          <p>İnsan iskeletini görsel ve interaktif olarak öğren.</p>
+        </div>
+        <div class="card" onclick="window.location.href='quizler.html'">
+          <img src="resim/study.png" alt="Quizler" />
+          <h3>Bilgini Sına</h3>
+          <p>Ders konularını pekiştirmek için zorlu quizler.</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        const main = document.getElementById("main");
+        sidebar.classList.toggle("hidden");
+        main.classList.toggle("sidebar-hidden");
+      }
+
+      const carousel = document.getElementById("carousel");
+
+      let scrollSpeed = 0.5;
+      let lastTimestamp = 0;
+
+      function infiniteScroll(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const deltaTime = timestamp - lastTimestamp;
+        lastTimestamp = timestamp;
+
+        carousel.scrollLeft += scrollSpeed * (deltaTime / 16);
+
+        if (carousel.scrollLeft >= carousel.scrollWidth / 2) {
+          carousel.scrollLeft = 0;
+        }
+        requestAnimationFrame(infiniteScroll);
+      }
+
+      let animationFrameId;
+      carousel.addEventListener("mouseenter", () => {
+        cancelAnimationFrame(animationFrameId);
+      });
+
+      carousel.addEventListener("mouseleave", () => {
+        lastTimestamp = 0; // Zamanlayıcıyı sıfırla
+        animationFrameId = requestAnimationFrame(infiniteScroll);
+      });
+
+      animationFrameId = requestAnimationFrame(infiniteScroll);
+
+      carousel.addEventListener("mousemove", (e) => {
+        const cards = carousel.querySelectorAll(".card");
+
+        const rect = carousel.getBoundingClientRect();
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        const rotateY = ((mouseX - centerX) / centerX) * 5;
+        const rotateX = -((mouseY - centerY) / centerY) * 5;
+
+        cards.forEach((card) => {
+          card.style.transform = `rotateY(${rotateY}deg) rotateX(${rotateX}deg) scale(1.05)`;
+          card.style.transition = "transform 0.1s ease-out"; // Daha hızlı tepki
+        });
+      });
+
+      carousel.addEventListener("mouseleave", () => {
+        const cards = carousel.querySelectorAll(".card");
+        cards.forEach((card) => {
+          card.style.transform = `scale(1)`;
+          card.style.transition =
+            "transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275)";
+        });
+      });
+    </script>
+  </body>
+</html>

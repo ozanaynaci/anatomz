@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Giriş Yap | Anatomoz</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Renk Değişkenleri (Sadece Giriş Formu için kullanılacak olanlar) */
+      :root {
+        --primary-color: #6b0251; /* Mor */
+        --secondary-color: #f0a500; /* Turuncu/Sarı */
+        --text-dark: #2c2c2c; /* Orijinal metin rengi */
+        --box-bg: #ffffff; /* Form kutusu arkaplanı */
+        --input-border: #ccc;
+        --input-focus-border: #6b0251;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Poppins", sans-serif; /* Fontu Poppins olarak güncelledim */
+        background-color: #f7f7f7; /* Orijinal body rengi */
+        color: var(--text-dark);
+      }
+
+      /* HEADER - Orijinal haliyle bırakıldı */
+      header {
+        background-color: #6b0251;
+        color: white;
+        padding: 16px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 64px;
+        gap: 15px;
+      }
+
+      .left-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 24px;
+        user-select: none;
+      }
+
+      .menu-button {
+        background-color: transparent;
+        color: white;
+        border: 1px solid white;
+        font-size: 24px;
+        padding: 6px 12px;
+        cursor: pointer;
+        border-radius: 4px;
+        user-select: none;
+        line-height: 1;
+      }
+
+      .auth-links {
+        display: flex;
+        gap: 15px;
+        font-weight: 600;
+      }
+
+      .auth-links a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+        border: 1px solid white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        transition: background-color 0.3s ease;
+      }
+
+      .auth-links a:hover {
+        background-color: #f0a500;
+        color: var(--text-dark);
+      }
+      /* Aktif sayfa vurgusu */
+      .auth-links a[href="giris.html"] {
+        background-color: white;
+        color: var(--primary-color);
+        border-color: white;
+      }
+
+      /* SIDEBAR - Orijinal haliyle bırakıldı */
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 220px;
+        height: calc(100% - 64px);
+        background-color: #6b0251;
+        color: white;
+        padding: 20px;
+        transition: transform 0.3s ease;
+        transform: translateX(0); /* Orijinal kodda başlangıçta görünürdü */
+        z-index: 999;
+      }
+
+      .sidebar.hidden {
+        transform: translateX(-100%);
+      }
+
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+      }
+
+      .sidebar ul li {
+        margin: 15px 0;
+      }
+
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+      }
+
+      /* MAIN CONTENT - BURADAN İTİBAREN DEĞİŞİKLİKLER */
+      .main {
+        padding: 64px 20px 20px 20px; /* Header yüksekliği kadar boşluk */
+        min-height: calc(100vh - 64px); /* Ekranın kalanını kapla */
+        display: flex;
+        justify-content: center;
+        align-items: center; /* Formu dikeyde ortala */
+      }
+
+      .login-form {
+        background-color: var(--box-bg);
+        padding: 40px; /* İç boşluğu artırdık */
+        border-radius: 12px; /* Daha yuvarlak köşeler */
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* Daha belirgin ve yaygın gölge */
+        width: 100%;
+        max-width: 420px; /* Maksimum genişliği biraz artırdık */
+        transition: transform 0.3s ease;
+      }
+      .login-form:hover {
+        transform: translateY(-5px); /* Hover'da hafif yukarı kalkma efekti */
+      }
+
+      .login-form h2 {
+        margin-top: 0;
+        margin-bottom: 30px; /* Alt boşluğu artırdık */
+        color: var(--primary-color);
+        text-align: center;
+        font-size: 28px; /* Başlık font boyutunu artırdık */
+        font-weight: 700;
+        border-bottom: 2px solid var(--secondary-color); /* Alt çizgi */
+        display: inline-block; /* Alt çizgiyi sadece metin kadar yapmak için */
+        padding-bottom: 5px; /* Alt çizgiye boşluk */
+        width: 100%; /* Inline-block ile ortalama düzgün çalışsın */
+      }
+      .login-form h2 i {
+        margin-right: 8px;
+        color: var(--secondary-color); /* İkon rengi */
+      }
+
+      /* Input ve Icon Container */
+      .input-group {
+        margin-bottom: 20px; /* Input grupları arasına boşluk */
+      }
+      .input-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: var(--text-dark);
+      }
+
+      .input-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .input-wrapper i {
+        position: absolute;
+        left: 12px; /* İkonun soldan konumu */
+        color: #aaa;
+        font-size: 18px;
+        pointer-events: none; /* İkonun tıklanabilirliğini kaldırır */
+      }
+
+      .login-form input {
+        width: 100%;
+        padding: 12px 12px 12px 40px; /* Soldan ikon için boşluk ekledik */
+        border: 1.5px solid var(--input-border);
+        border-radius: 8px; /* Daha yuvarlak köşeler */
+        font-size: 16px;
+        transition: border-color 0.3s ease, box-shadow 0.3s;
+      }
+
+      .login-form input:focus {
+        border-color: var(--input-focus-border);
+        box-shadow: 0 0 5px rgba(107, 2, 81, 0.3); /* Focus'ta hafif gölge */
+        outline: none;
+      }
+
+      /* Buton */
+      .login-form button {
+        width: 100%;
+        padding: 14px; /* Buton yüksekliğini artırdık */
+        font-size: 18px;
+        font-weight: 700;
+        color: white;
+        background-color: var(--primary-color);
+        border: none;
+        border-radius: 8px; /* Daha yuvarlak köşeler */
+        cursor: pointer;
+        box-shadow: 0 4px 10px rgba(107, 2, 81, 0.3); /* Buton için gölge */
+        transition: background-color 0.3s ease, transform 0.2s;
+      }
+
+      .login-form button:hover {
+        background-color: #8a056b; /* Hover'da daha koyu mor */
+        transform: translateY(-2px); /* Hover'da hafif yukarı kalkma */
+      }
+
+      /* Kayıt Linki */
+      .login-form .register-link {
+        margin-top: 20px; /* Üst boşluğu artırdık */
+        text-align: center;
+        font-size: 15px;
+        color: #555; /* Daha yumuşak bir gri */
+      }
+
+      .login-form .register-link a {
+        color: var(--primary-color);
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+      }
+
+      .login-form .register-link a:hover {
+        color: var(--secondary-color); /* Hover'da turuncu */
+        text-decoration: underline;
+      }
+
+      /* Responsive Ayarlar */
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%); /* Mobil cihazlarda başlangıçta gizli */
+          position: fixed; /* Header ve contentin üzerinde kalması için */
+        }
+
+        .sidebar.show {
+          transform: translateX(0); /* Açıldığında görünür */
+        }
+
+        .main {
+          margin-left: 0; /* Sidebar açıkken bile main içeriği kaydırmaz */
+          padding-top: 80px; /* Header için yeterli boşluk */
+        }
+
+        .login-form {
+          padding: 30px 25px;
+          margin: 0 20px; /* Kenarlardan boşluk bırakır */
+          max-width: none; /* Genişliği kısıtlama */
+        }
+        .login-form h2 {
+          font-size: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="left-header">
+        <button class="menu-button" onclick="toggleSidebar()">☰</button>
+        <h1>
+          <a href="anasayfa.html" style="color: white; text-decoration: none"
+            >Anatomoz</a
+          >
+        </h1>
+      </div>
+      <nav class="auth-links">
+        <a href="giris.html">Giriş Yap</a>
+        <a href="kayit.html">Üye Ol</a>
+      </nav>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+      <ul>
+        <li>
+          <a href="anasayfa.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+        </li>
+        <li>
+          <a href="#"
+            ><i class="fas fa-book" style="margin-right: 8px"></i> Ders
+            Notları</a
+          >
+        </li>
+        <li>
+          <a href="quizler.html"
+            ><i class="fas fa-pencil" style="margin-right: 8px"></i> Quizler</a
+          >
+        </li>
+        <li>
+          <a href="staj.html"
+            ><i class="fas fa-hospital" style="margin-right: 8px"></i> Staj</a
+          >
+        </li>
+        <li>
+          <a href="pomodoro.html"
+            ><i class="fas fa-clock" style="margin-right: 8px"></i> Pomodoro</a
+          >
+        </li>
+        <li>
+          <a href="#"><i class="fas fa-info-circle"></i> Hakkında</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main" id="main">
+      <form class="login-form" action="#" method="post">
+        <h2><i class="fas fa-sign-in-alt"></i> Giriş Yap</h2>
+
+        <div class="input-group">
+          <label for="email">E-posta</label>
+          <div class="input-wrapper">
+            <i class="fas fa-envelope"></i>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="E-posta adresiniz"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Şifre</label>
+          <div class="input-wrapper">
+            <i class="fas fa-lock"></i>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Şifreniz"
+              required
+            />
+          </div>
+        </div>
+
+        <button type="submit">Giriş Yap</button>
+
+        <div class="register-link">
+          Hesabınız yok mu? <a href="kayit.html">Üye Ol</a>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      function toggleSidebar() {
+        const sidebar = document.getElementById("sidebar");
+        sidebar.classList.toggle(
+          "hidden"
+        ); /* Orijinal hidden sınıfını kullanıyoruz */
+      }
+    </script>
+  </body>
+</html>

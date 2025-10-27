@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anatomoz - Biyokimya Sözlüğü</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary-color: #6b0251; /* Mor - Header/Sidebar */
+        --secondary-color: #f0a500; /* Turuncu/Sarı - Vurgu */
+        --bg-color: #eef2f5; /* Açık Gri Arka Plan */
+        --text-dark: #2c3e50; /* Koyu Metin */
+        /* Biyokimya'ya özel renkler (Mavi Tonları) */
+        --biochem-main: #0077b6; /* Ana Mavi */
+        --biochem-dark: #023e7d; /* Koyu Mavi Arka */
+        --biochem-light: #52b788; /* Yeşil Vurgu */
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+      body {
+        background-color: var(--bg-color);
+        color: var(--text-dark);
+      }
+      header {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 16px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 64px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      }
+      header h1 a {
+        color: white;
+        text-decoration: none;
+        font-size: 24px;
+        font-weight: 800;
+      }
+      .auth-links a {
+        font-weight: 600;
+        color: var(--secondary-color);
+        text-decoration: none;
+        border: 2px solid var(--secondary-color);
+        padding: 8px 16px;
+        border-radius: 25px;
+        margin-left: 10px;
+        transition: 0.3s;
+        background: transparent;
+      }
+      .auth-links a:hover {
+        background: var(--secondary-color);
+        color: var(--primary-color);
+        border-color: var(--secondary-color);
+        box-shadow: 0 0 10px rgba(240, 165, 0, 0.5);
+      }
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 220px;
+        height: calc(100% - 64px);
+        background-color: var(--primary-color);
+        color: white;
+        padding: 20px;
+        z-index: 999;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+        overflow-y: auto;
+      }
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+      }
+      .sidebar ul li {
+        margin: 15px 0;
+      }
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+        font-weight: 600;
+        transition: color 0.2s, transform 0.2s;
+        display: block;
+      }
+      .sidebar ul li a:hover {
+        color: var(--secondary-color);
+        transform: translateX(5px);
+      }
+      .sidebar ul li a .fas {
+        margin-right: 10px;
+      }
+      .sidebar .submenu {
+        list-style: none;
+        padding-left: 15px;
+        margin-top: 10px;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.5s ease-in-out;
+      }
+      .sidebar .submenu.open {
+        max-height: 300px;
+      }
+      .sidebar .submenu li a {
+        font-size: 14px;
+        font-weight: 400;
+        padding: 3px 0;
+      }
+      /* Aktif sayfa vurgusu */
+      .sidebar ul li.current-page > a {
+        color: var(--secondary-color);
+      }
+      .sidebar ul li.current-page .submenu li:nth-child(2) a {
+        /* Biyokimya sözlük linkini vurgula */
+        color: var(--secondary-color);
+        font-weight: 600;
+      }
+
+      .main {
+        margin-left: 220px;
+        padding: 100px 30px 30px 30px;
+        transition: margin-left 0.3s ease;
+      }
+
+      /* BAŞLIK VE ARAMA ÇUBUĞU DÜZENİ */
+      .top-content-wrapper {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+      }
+      .main-title {
+        /* Biyokimya başlık rengi */
+        color: var(--biochem-dark);
+        font-size: 36px;
+        font-weight: 800;
+        text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.1);
+        margin: 0;
+        flex-shrink: 0;
+      }
+      .search-bar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0;
+        box-shadow: none;
+      }
+      .search-bar input {
+        padding: 12px 20px;
+        font-size: 17px;
+        /* Arama çubuğu kenarlığı */
+        border: 2px solid var(--biochem-main);
+        border-right: none;
+        border-radius: 30px 0 0 30px;
+        outline: none;
+        width: 350px;
+        background: white;
+        transition: border-color 0.3s;
+      }
+      .search-bar button {
+        /* Arama çubuğu butonu */
+        background: var(--biochem-main);
+        color: white;
+        border: 2px solid var(--biochem-main);
+        border-left: none;
+        padding: 12px 20px;
+        border-radius: 0 30px 30px 0;
+        cursor: pointer;
+        transition: 0.3s ease;
+        font-size: 18px;
+      }
+      .search-bar button:hover {
+        /* Buton hover rengi */
+        background: var(--secondary-color);
+        color: var(--text-dark);
+        border-color: var(--secondary-color);
+      }
+
+      /* KARTLAR */
+      .term-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        max-width: 1000px;
+        margin: 0 auto;
+      }
+      .term-card {
+        width: 100%;
+        height: 180px;
+        perspective: 1000px;
+        position: relative;
+        display: grid;
+      }
+      .card-inner {
+        width: 100%;
+        height: 100%;
+        transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        transform-style: preserve-3d;
+        position: relative;
+        cursor: pointer;
+      }
+      .term-card.flipped .card-inner {
+        transform: rotateY(180deg);
+      }
+      .card-front,
+      .card-back {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        backface-visibility: hidden;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        display: flex;
+        align-items: center;
+        padding: 25px;
+        transition: 0.3s ease;
+        text-align: left;
+        border: none;
+      }
+      .card-front {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px);
+        color: var(--text-dark);
+      }
+      .card-front:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+      }
+      .card-back {
+        color: white;
+        transform: rotateY(180deg);
+      }
+      .card-front h3 {
+        color: var(--primary-color);
+        border-bottom: 2px solid var(--secondary-color);
+        display: inline-block;
+        padding-bottom: 2px;
+      }
+      /* Biyokimya kart ön yüzü renkleri */
+      .biochem .card-front h3 {
+        color: var(--biochem-main);
+        border-color: var(--biochem-light);
+      }
+      .card-front .icon,
+      .card-back .icon {
+        font-size: 40px;
+        margin-right: 20px;
+        flex-shrink: 0;
+        line-height: 1;
+      }
+      .card-front p {
+        color: var(--text-dark);
+        opacity: 0.9;
+      }
+      /* Biyokimya kart arka yüzü rengi */
+      .biochem .card-back {
+        background: var(--biochem-dark);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="left-header">
+        <h1>
+          <a href="anasayfa.html">Anatomoz</a>
+        </h1>
+      </div>
+      <nav class="auth-links">
+        <a href="giris.html">Giriş Yap</a>
+        <a href="kayit.html">Üye Ol</a>
+      </nav>
+    </header>
+    <div class="sidebar">
+      <ul>
+        <li>
+          <a href="anasayfa.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+        </li>
+        <li class="current-page">
+          <a href="#" id="sozlukMenuLink"
+            ><i class="fas fa-search"></i> Sözlük</a
+          >
+          <ul class="submenu open" id="sozlukSubmenu">
+            <li><a href="anatomisözlük.html">📘 Anatomi</a></li>
+            <li><a href="biyokimyasözlük.html">🧪 Biyokimya</a></li>
+            <li><a href="fizyolojisözlük.html">🧬 Fizyoloji</a></li>
+            <li><a href="embriyolojisözlük.html">👶 Embriyoloji</a></li>
+            <li><a href="halksağsözlük.html">🌍 Halk Sağlığı</a></li>
+            <li><a href="histolojisözlük.html">🔬 Histoloji</a></li>
+            <li><a href="mikrosözlük.html">🦠 Mikrobiyoloji</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="quizler.html"><i class="fas fa-pencil"></i> Quizler</a>
+        </li>
+        <li>
+          <a href="staj.html"><i class="fas fa-hospital"></i> Staj</a>
+        </li>
+        <li>
+          <a href="pomodoro.html"><i class="fas fa-clock"></i> Pomodoro</a>
+        </li>
+      </ul>
+    </div>
+    <main class="main">
+      <div class="top-content-wrapper">
+        <h2 class="main-title">BİYOKİMYA SÖZLÜĞÜ</h2>
+        <div class="search-bar">
+          <input type="text" id="searchInput" placeholder="Terim ara..." />
+          <button><i class="fas fa-search"></i> Ara</button>
+        </div>
+      </div>
+      <div class="term-container" id="termContainer">
+        <div class="term-card biochem" data-term="Enzim">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">🧬</div>
+              <div class="card-content">
+                <h3>Enzim</h3>
+                <p>
+                  <strong>Tanım:</strong> Kimyasal reaksiyonları hızlandıran
+                  protein yapılı biyolojik katalizörler.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">🔬</div>
+              <div class="card-content">
+                <h3>Enzim Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Reaksiyonun aktivasyon
+                  enerjisini düşürürler ve reaksiyon sonunda değişime
+                  uğramazlar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="ATP">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">⚡</div>
+              <div class="card-content">
+                <h3>ATP (Adenozin Trifosfat)</h3>
+                <p>
+                  <strong>Tanım:</strong> Hücrelerin temel enerji birimi, yüksek
+                  enerjili fosfat bağlarına sahiptir.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">💥</div>
+              <div class="card-content">
+                <h3>ATP Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> ATP'den bir fosfatın
+                  ayrılmasıyla (hidroliz) büyük miktarda enerji açığa çıkar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="Glikoliz">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">🍚</div>
+              <div class="card-content">
+                <h3>Glikoliz</h3>
+                <p>
+                  <strong>Tanım:</strong> Glikozun iki molekül pirüvata
+                  dönüştürüldüğü metabolik yol.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">🔄</div>
+              <div class="card-content">
+                <h3>Glikoliz Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Oksijenli ve oksijensiz
+                  ortamlarda gerçekleşir; sitoplazmada meydana gelir.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="Krebscyle">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">🍎</div>
+              <div class="card-content">
+                <h3>Krebs Döngüsü</h3>
+                <p>
+                  <strong>Tanım:</strong> Karbonhidrat, yağ ve proteinlerin son
+                  ortak oksidasyon yolu, ATP üretimine katkı sağlar.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">🔥</div>
+              <div class="card-content">
+                <h3>Krebs Döngüsü Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Mitokondri matriksinde
+                  gerçekleşir ve NADH ile FADH2 üretir.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="Aminoasit">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">⛓️</div>
+              <div class="card-content">
+                <h3>Amino Asit</h3>
+                <p>
+                  <strong>Tanım:</strong> Proteinlerin yapı taşları olan organik
+                  moleküller.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">🏗️</div>
+              <div class="card-content">
+                <h3>Amino Asit Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Bir amino grubu, bir karboksil
+                  grubu ve bir "R" yan zincirinden oluşurlar.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="Lipid">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">💧</div>
+              <div class="card-content">
+                <h3>Lipid (Yağ)</h3>
+                <p>
+                  <strong>Tanım:</strong> Suda çözünmeyen, apolar organik
+                  moleküller; enerji deposu ve hücre zarı bileşenidir.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">🔋</div>
+              <div class="card-content">
+                <h3>Lipid Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Yağ asitleri, trigliseritler
+                  ve fosfolipidler gibi çeşitleri bulunur.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="DNA">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">📜</div>
+              <div class="card-content">
+                <h3>DNA (Deoksiribonükleik Asit)</h3>
+                <p>
+                  <strong>Tanım:</strong> Organizmaların genetik bilgisini
+                  taşıyan çift sarmal yapıdaki nükleik asit.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">📘</div>
+              <div class="card-content">
+                <h3>DNA Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Deoksiriboz şekeri, fosfat
+                  grubu ve dört azotlu baz içerir.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="term-card biochem" data-term="Hormon">
+          <div class="card-inner">
+            <div class="card-front">
+              <div class="icon">✉️</div>
+              <div class="card-content">
+                <h3>Hormon</h3>
+                <p>
+                  <strong>Tanım:</strong> Endokrin bezlerden salgılanan ve hedef
+                  hücreleri düzenleyen kimyasal haberciler.
+                </p>
+              </div>
+            </div>
+            <div class="card-back">
+              <div class="icon">🎯</div>
+              <div class="card-content">
+                <h3>Hormon Detay</h3>
+                <p>
+                  <strong>Detaylı Bilgi:</strong> Protein, steroid veya amino
+                  asit türevi yapıda olabilirler.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <script>
+      const searchInput = document.getElementById("searchInput");
+      const cards = document.querySelectorAll(".term-card");
+      const sozlukMenuLink = document.getElementById("sozlukMenuLink");
+      const sozlukSubmenu = document.getElementById("sozlukSubmenu");
+
+      function applyFilter(filterToApply) {
+        searchInput.value = "";
+        cards.forEach((card) => {
+          card.classList.remove("flipped");
+          // Sadece biyokimya kartlarını göster
+          if (card.classList.contains("biochem")) {
+            card.style.display = "grid";
+          } else {
+            card.style.display = "none";
+          }
+        });
+      }
+
+      // Arama çubuğu olayı
+      searchInput.addEventListener("keyup", () => {
+        const value = searchInput.value.toLowerCase();
+        cards.forEach((card) => {
+          const termName = card.dataset.term.toLowerCase();
+          const cardText = card.innerText.toLowerCase();
+          // Sadece BİYOKİMYA kartlarını ara
+          let isBiochem = card.classList.contains("biochem");
+          let isMatch = termName.includes(value) || cardText.includes(value);
+
+          card.style.display = isBiochem && isMatch ? "grid" : "none";
+        });
+      });
+
+      // Kart çevirme olayı
+      cards.forEach((card) => {
+        card.addEventListener("click", () => {
+          card.classList.toggle("flipped");
+        });
+      });
+
+      // Yan menü açma/kapama olayı
+      sozlukMenuLink.addEventListener("click", (e) => {
+        e.preventDefault();
+        sozlukSubmenu.classList.toggle("open");
+      });
+
+      // Sayfa yüklendiğinde biyokimyayı otomatik seç ve menüyü aç
+      document.addEventListener("DOMContentLoaded", () => {
+        sozlukSubmenu.classList.add("open");
+        applyFilter("biochem");
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anatomoz - Sözlük</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Temel Sıfırlamalar ve Font Güncellemesi */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+
+      body {
+        background-color: #eef2f5; /* Modern arka plan */
+        color: #2c3e50;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      /* Renk Paleti: Mor (#6b0251) ve Sarı (#f0a500) korundu. */
+
+      header {
+        background-color: #6b0251;
+        color: white;
+        padding: 16px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 64px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .left-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .left-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        user-select: none;
+      }
+
+      /* Auth Link Stilleri */
+      .auth-links {
+        display: flex;
+        gap: 15px;
+        font-weight: 600;
+      }
+
+      .auth-links a {
+        font-weight: 600;
+        color: #f0a500;
+        text-decoration: none;
+        border: 2px solid #f0a500;
+        padding: 8px 16px;
+        border-radius: 25px;
+        margin-left: 10px;
+        transition: 0.3s;
+        background: transparent;
+      }
+
+      .auth-links a:hover {
+        background: #f0a500;
+        color: #6b0251;
+        border-color: #f0a500;
+        box-shadow: 0 0 10px rgba(240, 165, 0, 0.5);
+      }
+
+      /* --- SİDEBAR (ORİJİNAL HALİNE DÖNDÜRÜLDÜ) --- */
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 220px;
+        height: calc(100% - 64px);
+        background-color: #6b0251;
+        color: white;
+        padding: 20px;
+        z-index: 999;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px; /* Orijinal boşluk */
+      }
+
+      .sidebar ul li {
+        margin: 15px 0; /* Orijinal boşluk */
+      }
+
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+        transition: color 0.2s; /* Transform efekti kaldırıldı */
+        display: block;
+      }
+
+      .sidebar ul li a:hover {
+        color: #f0a500;
+      }
+      .sidebar ul li a .fas {
+        margin-right: 10px;
+      }
+
+      /* Alt Menü (Sözlük) Stilleri */
+      .sidebar ul li ul {
+        list-style: none;
+        padding-left: 15px;
+        margin-top: 10px;
+        /* Orijinal kodda bu öğeler de sıkışıktı */
+      }
+
+      .sidebar ul li ul li a {
+        font-size: 14px;
+        font-weight: 400;
+        padding: 3px 0;
+      }
+
+      .sidebar ul li ul li a:hover {
+        color: #f0a500;
+      }
+      /* --- SİDEBAR BİTİŞ --- */
+
+      .main {
+        margin-left: 220px;
+        padding: 100px 40px 40px 40px;
+        transition: margin-left 0.3s ease;
+      }
+
+      @media (max-width: 768px) {
+        .main {
+          margin-left: 0;
+          padding: 100px 20px 20px 20px;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+          position: relative;
+          top: 0;
+          padding-top: 64px;
+        }
+      }
+
+      /* Arama kutusu - Stil Güncellendi */
+      .search-bar {
+        display: flex;
+        justify-content: center;
+        margin-bottom: 50px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .search-bar input {
+        width: 100%;
+        max-width: 500px;
+        padding: 12px 20px;
+        font-size: 17px;
+        border: 2px solid #6b0251;
+        border-right: none;
+        border-radius: 30px 0 0 30px;
+        outline: none;
+        transition: border-color 0.3s;
+      }
+
+      .search-bar input:focus {
+        border-color: #f0a500;
+      }
+
+      .search-bar button {
+        background: #6b0251;
+        color: white;
+        border: 2px solid #6b0251;
+        border-left: none;
+        padding: 12px 20px;
+        font-size: 18px;
+        border-radius: 0 30px 30px 0;
+        cursor: pointer;
+        transition: background 0.3s, color 0.3s, border-color 0.3s;
+      }
+
+      .search-bar button:hover {
+        background: #f0a500;
+        color: #6b0251;
+        border-color: #f0a500;
+      }
+
+      /* Kartlar */
+      .quiz-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* Kart stili güncellendi */
+      .quiz-card {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        padding: 30px;
+        cursor: pointer;
+        transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+      }
+
+      .quiz-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.15);
+        border-color: #f0a500;
+      }
+
+      .quiz-card i {
+        font-size: 50px;
+        color: #6b0251;
+        margin-bottom: 20px;
+        transition: color 0.3s;
+      }
+
+      .quiz-card:hover i {
+        color: #f0a500;
+      }
+
+      .quiz-card h3 {
+        margin: 0;
+        font-size: 22px;
+        color: #2c3e50;
+        font-weight: 700;
+      }
+
+      .quiz-card p {
+        margin-top: 8px;
+        font-size: 15px;
+        color: #555;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="left-header">
+        <h1>
+          <a href="anasayfa.html" style="color: white; text-decoration: none"
+            >Anatomoz</a
+          >
+        </h1>
+      </div>
+      <nav class="auth-links">
+        <a href="giris.html">Giriş Yap</a>
+        <a href="kayit.html">Üye Ol</a>
+      </nav>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+      <ul>
+        <li>
+          <a href="anasayfa.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+        </li>
+        <li>
+          <a href="sözlük.html"><i class="fas fa-search"></i> Sözlük</a>
+          <ul style="margin-left: 15px; margin-top: 10px">
+            <li><a href="anatomisözlük.html">📘 Anatomi</a></li>
+            <li><a href="biyokimyasözlük.html">🧪 Biyokimya</a></li>
+            <li><a href="fizyolojisözlük.html">🧬 Fizyoloji</a></li>
+            <li><a href="embriyolojisözlük.html">👶 Embriyoloji</a></li>
+            <li><a href="halksağsözlük.html">🌍 Halk Sağlığı</a></li>
+            <li><a href="histolojisözlük.html">🔬 Histoloji</a></li>
+            <li><a href="mikrosözlük.html">🦠 Mikrobiyoloji</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="quizler.html"><i class="fas fa-pencil"></i> Quizler</a>
+        </li>
+        <li>
+          <a href="staj.html"><i class="fas fa-hospital"></i> Staj</a>
+        </li>
+        <li>
+          <a href="pomodoro.html"><i class="fas fa-clock"></i> Pomodoro</a>
+        </li>
+        <li>
+          <a href="#"><i class="fas fa-info-circle"></i> Hakkında</a>
+        </li>
+      </ul>
+    </div>
+
+    <main class="main">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Terim ara..." />
+        <button><i class="fas fa-search"></i></button>
+      </div>
+
+      <div class="quiz-container">
+        <a
+          href="anatomisözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-brain"></i>
+            <h3>Anatomi</h3>
+            <p>İskelet, kaslar ve organlarla ilgili terimler.</p>
+          </div>
+        </a>
+
+        <a
+          href="biyokimyasözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-flask"></i>
+            <h3>Biyokimya</h3>
+            <p>Kimyasal süreçler ve moleküller.</p>
+          </div>
+        </a>
+
+        <a
+          href="fizyolojisözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-dna"></i>
+            <h3>Fizyoloji</h3>
+            <p>Vücut fonksiyonları ve sistemleri.</p>
+          </div>
+        </a>
+
+        <a
+          href="embriyolojisözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-baby"></i>
+            <h3>Embriyoloji</h3>
+            <p>Gelişim evreleri ve organ oluşumu.</p>
+          </div>
+        </a>
+
+        <a
+          href="halksağsözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-users"></i>
+            <h3>Halk Sağlığı</h3>
+            <p>Toplum sağlığı ve koruyucu hekimlik.</p>
+          </div>
+        </a>
+
+        <a
+          href="histolojisözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-microscope"></i>
+            <h3>Histoloji</h3>
+            <p>Dokuların mikroskobik yapısı.</p>
+          </div>
+        </a>
+
+        <a
+          href="mikrosözlük.html"
+          style="text-decoration: none; color: inherit"
+        >
+          <div class="quiz-card">
+            <i class="fas fa-bacteria"></i>
+            <h3>Mikrobiyoloji</h3>
+            <p>Mikroorganizmalar ve hastalık etkenleri.</p>
+          </div>
+        </a>
+      </div>
+    </main>
+
+    <script>
+      const searchInput = document.getElementById("searchInput");
+      const quizContainer = document.querySelector(".quiz-container");
+      const cardLinks = document.querySelectorAll(".quiz-container a");
+
+      searchInput.addEventListener("keyup", function () {
+        const value = searchInput.value.toLowerCase();
+
+        cardLinks.forEach((link) => {
+          const card = link.querySelector(".quiz-card");
+          const text = card.innerText.toLowerCase();
+
+          if (text.includes(value)) {
+            link.style.display = "block";
+          } else {
+            link.style.display = "none";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

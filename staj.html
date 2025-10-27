@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anatomoz - Stajlar</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Temel Sıfırlamalar ve Font */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+
+      body {
+        background-color: #eef2f5; /* Modern açık arka plan */
+        color: #2c3e50;
+      }
+
+      /* Renk Paleti: Primary: #6b0251 (Mor), Secondary/Vurgu: #f0a500 (Sarı) */
+
+      header {
+        background-color: #6b0251;
+        color: white;
+        padding: 16px 25px; /* Yatay dolgu artırıldı */
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 64px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .left-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .left-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        user-select: none;
+      }
+
+      /* Auth Link Stilleri */
+      .auth-links {
+        display: flex;
+        gap: 15px;
+        font-weight: 600;
+      }
+
+      .auth-links a {
+        font-weight: 600;
+        color: #f0a500;
+        text-decoration: none;
+        border: 2px solid #f0a500;
+        padding: 8px 16px;
+        border-radius: 25px; /* Yuvarlak kenarlık */
+        margin-left: 10px;
+        transition: 0.3s;
+        background: transparent;
+      }
+
+      .auth-links a:hover {
+        background: #f0a500;
+        color: #6b0251;
+        border-color: #f0a500;
+        box-shadow: 0 0 10px rgba(240, 165, 0, 0.5);
+      }
+
+      /* Sidebar (ORİJİNAL HALİ KORUNDU) */
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 220px;
+        height: calc(100% - 64px);
+        background-color: #6b0251;
+        color: white;
+        padding: 20px;
+        z-index: 999;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+      }
+
+      .sidebar ul li {
+        margin: 15px 0;
+      }
+      /* Boş <li> kaldırıldı */
+      .sidebar ul li:empty {
+        display: none;
+      }
+
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+        transition: color 0.2s;
+        display: block;
+      }
+
+      .sidebar ul li a:hover {
+        color: #f0a500;
+      }
+      .sidebar ul li a .fas {
+        margin-right: 10px;
+      }
+      /* Sidebar Bitiş */
+
+      .main {
+        margin-left: 220px;
+        padding: 100px 40px 40px 40px; /* Padding artırıldı */
+        transition: margin-left 0.3s ease;
+      }
+
+      .main h2 {
+        font-size: 32px;
+        color: #6b0251;
+        font-weight: 800;
+        margin-bottom: 40px;
+        text-align: center;
+        border-bottom: 3px solid #f0a500; /* Sarı vurgu çizgisi */
+        display: inline-block;
+        padding-bottom: 10px;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .staj-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 30px;
+        max-width: 1200px; /* Genişlik artırıldı */
+        margin: 0 auto;
+      }
+
+      /* Staj Kutuları - Güncellenmiş Stil */
+      .staj-box {
+        background-color: white;
+        border-radius: 20px; /* Yuvarlak kenarlık */
+        padding: 30px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, border 0.3s ease;
+        border: 2px solid transparent; /* Hover için boş kenarlık */
+        height: 100%; /* İçerik boşluğunu eşitlemek için */
+      }
+
+      .staj-box:hover {
+        transform: translateY(-8px);
+        /* Mor-Sarı Gradient Kenarlık */
+        border: 2px solid #f0a500;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      }
+
+      .staj-box h3 {
+        font-size: 22px;
+        color: #6b0251;
+        font-weight: 700;
+        margin-bottom: 20px;
+        text-align: center;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+      }
+
+      /* İç Hastalıkları Alt Listesi */
+      .staj-box ul {
+        list-style: none;
+        padding-left: 0;
+        margin: 0;
+      }
+
+      .staj-box ul li {
+        margin-bottom: 10px;
+        font-size: 16px;
+        font-weight: 500;
+        color: #555;
+        border-left: 3px solid #eee; /* Hafif dikey çizgi */
+        padding-left: 10px;
+        transition: border-left-color 0.3s, color 0.3s;
+      }
+
+      .staj-box ul li:hover {
+        border-left-color: #f0a500;
+        color: #6b0251;
+      }
+
+      .staj-box ul li a {
+        color: inherit;
+        text-decoration: none;
+        display: block;
+      }
+
+      footer {
+        text-align: center;
+        padding: 30px;
+        color: #888;
+        font-size: 14px;
+        margin-top: 40px;
+        border-top: 1px solid #ddd;
+      }
+
+      @media (max-width: 768px) {
+        .main {
+          margin-left: 0;
+          padding: 100px 20px 20px 20px;
+        }
+        .staj-container {
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="left-header">
+        <h1>
+          <a href="anasayfa.html" style="color: white; text-decoration: none"
+            >Anatomoz</a
+          >
+        </h1>
+      </div>
+      <nav class="auth-links">
+        <a href="giris.html">Giriş Yap</a>
+        <a href="kayit.html">Üye Ol</a>
+      </nav>
+    </header>
+
+    <div class="sidebar">
+      <ul>
+        <li>
+          <a href="anasayfa.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+        </li>
+        <li>
+          <a href="sözlük.html"> <i class="fas fa-search"></i> Sözlük </a>
+        </li>
+        <li>
+          <a href="quizler.html"> <i class="fas fa-pencil"></i> Quizler </a>
+        </li>
+        <li>
+          <a href="staj.html"> <i class="fas fa-hospital"></i> Staj </a>
+        </li>
+        <li>
+          <a href="pomodoro.html"> <i class="fas fa-clock"></i> Pomodoro </a>
+        </li>
+        <li>
+          <a href="#"><i class="fas fa-info-circle"></i> Hakkında</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main">
+      <h2>Tıp Fakültesi Stajları</h2>
+      <div class="staj-container">
+        <div class="staj-box">
+          <h3><i class="fas fa-heartbeat"></i> İç Hastalıkları</h3>
+          <ul>
+            <li><a href="kardiyolojivaka.html">Kardiyoloji</a></li>
+            <li>Endokrinoloji</li>
+            <li>Hematoloji</li>
+            <li>Enfeksiyon Hastalıkları</li>
+            <li>Gastroenteroloji</li>
+            <li>Nefroloji</li>
+            <li>Romatoloji</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-scalpel"></i> Genel Cerrahi</h3>
+          <ul>
+            <li>Acil Cerrahi Vakalar</li>
+            <li>Laparoskopik İşlemler</li>
+            <li>Yara Bakımı ve Takibi</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-baby"></i> Kadın Hastalıkları ve Doğum</h3>
+          <ul>
+            <li>Gebelik Takibi</li>
+            <li>Doğum Prosedürleri</li>
+            <li>Jinekolojik Muayeneler</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-child"></i> Çocuk Sağlığı ve Hastalıkları</h3>
+          <ul>
+            <li>Yenidoğan Takibi</li>
+            <li>Çocuk Aşı Programları</li>
+            <li>Gelişim Değerlendirmesi</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-hand-sparkles"></i> Dermatoloji</h3>
+          <ul>
+            <li>Deri Hastalıkları Tanısı</li>
+            <li>Biyopsi Uygulamaları</li>
+            <li>Kozmetik İşlemler</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-brain"></i> Nöroloji</h3>
+          <ul>
+            <li>Nörolojik Muayene</li>
+            <li>İnme Vakaları</li>
+            <li>EEG/EMG Uygulamaları</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-x-ray"></i> Ortopedi ve Travmatoloji</h3>
+          <ul>
+            <li>Kırık ve Çıkık Yönetimi</li>
+            <li>Alçı Uygulamaları</li>
+            <li>Ameliyat Hazırlığı</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3>
+            <i class="fas fa-head-side-brain"></i> Beyin ve Sinir Cerrahisi
+          </h3>
+          <ul>
+            <li>Travmatik Beyin Hasarları</li>
+            <li>Omurilik Yaralanmaları</li>
+            <li>Ameliyat Takibi</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-ear"></i> Kulak Burun Boğaz (KBB)</h3>
+          <ul>
+            <li>Otoskopi Muayenesi</li>
+            <li>Timpanometri</li>
+            <li>Tonsillektomi İndikasyonları</li>
+          </ul>
+        </div>
+
+        <div class="staj-box">
+          <h3><i class="fas fa-user-friends"></i> Psikiyatri</h3>
+          <ul>
+            <li>Ruhsal Durum Muayenesi</li>
+            <li>Bilişsel Davranışçı Terapi</li>
+            <li>İlaç Yönetimi</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <footer>© 2025 Anatomoz - Tıp Öğrencileri için Eğitim Platformu</footer>
+  </body>
+</html>

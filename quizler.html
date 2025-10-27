@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anatomoz - Quizler</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Temel Sıfırlamalar ve Font Güncellemesi */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+
+      body {
+        background-color: #eef2f5; /* Modern arka plan */
+        color: #2c3e50;
+        transition: background-color 0.3s ease, color 0.3s ease;
+      }
+
+      /* Renk Paleti: Primary: #6b0251 (Mor), Secondary/Vurgu: #f0a500 (Turuncu/Sarı) */
+
+      header {
+        background-color: #6b0251;
+        color: white;
+        padding: 16px 25px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 64px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+      }
+
+      .left-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .left-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        user-select: none;
+      }
+
+      /* Auth Link Stilleri */
+      .auth-links {
+        display: flex;
+        gap: 15px;
+        font-weight: 600;
+      }
+
+      .auth-links a {
+        font-weight: 600;
+        color: #f0a500;
+        text-decoration: none;
+        border: 2px solid #f0a500;
+        padding: 8px 16px;
+        border-radius: 25px;
+        margin-left: 10px;
+        transition: 0.3s;
+        background: transparent;
+      }
+
+      .auth-links a:hover {
+        background: #f0a500;
+        color: #6b0251;
+        border-color: #f0a500;
+        box-shadow: 0 0 10px rgba(240, 165, 0, 0.5);
+      }
+
+      /* Sidebar (ORİJİNAL HALİ KORUNDU) */
+      .sidebar {
+        position: fixed;
+        top: 64px;
+        left: 0;
+        width: 220px;
+        height: calc(100% - 64px);
+        background-color: #6b0251;
+        color: white;
+        padding: 20px;
+        z-index: 999;
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.2);
+      }
+
+      .sidebar ul {
+        list-style: none;
+        padding: 0;
+        margin-top: 20px;
+      }
+
+      .sidebar ul li {
+        margin: 15px 0;
+      }
+
+      .sidebar ul li a {
+        color: white;
+        text-decoration: none;
+        font-size: 16px;
+        transition: color 0.2s;
+        display: block;
+      }
+
+      .sidebar ul li a:hover {
+        color: #f0a500;
+      }
+      .sidebar ul li a .fas {
+        margin-right: 10px;
+      }
+      .sidebar ul li:empty {
+        display: none;
+      }
+      /* Sidebar Bitiş */
+
+      .main {
+        margin-left: 220px;
+        padding: 100px 40px 40px 40px;
+        transition: margin-left 0.3s ease;
+      }
+
+      @media (max-width: 768px) {
+        .main {
+          margin-left: 0;
+          padding: 100px 20px 20px 20px;
+        }
+      }
+
+      /* Kategori Başlıkları */
+      .quiz-category-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #6b0251;
+        margin-bottom: 30px;
+        text-align: center;
+        position: relative;
+      }
+
+      .quiz-category-title::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: -10px;
+        width: 80px;
+        height: 4px;
+        background-color: #f0a500;
+        border-radius: 2px;
+      }
+
+      /* Quiz Container */
+      .quiz-container {
+        display: grid;
+        grid-template-columns: repeat(
+          auto-fit,
+          minmax(280px, 1fr)
+        ); /* Biraz daha geniş kartlar */
+        gap: 30px;
+        max-width: 1200px;
+        margin: 0 auto 60px auto; /* Kategori altına boşluk */
+      }
+
+      /* Quiz Kartları - YENİDEN TASARIM */
+      .quiz-card {
+        background: #ffffff;
+        border: 1px solid #e0e0e0;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        padding: 25px;
+        cursor: pointer;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        overflow: hidden; /* Hover efekti için */
+        position: relative;
+      }
+
+      .quiz-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      }
+
+      .quiz-card::before {
+        /* Kartın üzerine gelecek renkli overlay */
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(
+          45deg,
+          #6b0251,
+          #f0a500
+        ); /* Mor ve sarı gradient */
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 1;
+      }
+
+      .quiz-card:hover::before {
+        opacity: 0.8;
+      }
+
+      /* Kart içeriği hover'da beyaz olacak */
+      .quiz-card * {
+        position: relative;
+        z-index: 2;
+        transition: color 0.3s ease;
+      }
+
+      .quiz-card:hover i,
+      .quiz-card:hover h3,
+      .quiz-card:hover p {
+        color: white !important; /* !important ekledim çünkü gradient üzerine gelince okunurluk için beyaz daha iyi */
+      }
+
+      .quiz-card i {
+        font-size: 60px; /* İkon boyutu artırıldı */
+        color: #6b0251; /* İkon rengi mor */
+        margin-bottom: 20px;
+      }
+
+      .quiz-card h3 {
+        margin: 0;
+        font-size: 24px;
+        color: #2c3e50; /* Başlık rengi koyu */
+        font-weight: 700; /* Daha kalın */
+        margin-bottom: 10px;
+      }
+
+      .quiz-card p {
+        margin-top: 0;
+        font-size: 16px;
+        color: #555;
+        font-weight: 400;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="left-header">
+        <h1>
+          <a href="anasayfa.html" style="color: white; text-decoration: none"
+            >Anatomoz</a
+          >
+        </h1>
+      </div>
+      <nav class="auth-links">
+        <a href="giris.html">Giriş Yap</a>
+        <a href="kayit.html">Üye Ol</a>
+      </nav>
+    </header>
+
+    <div class="sidebar" id="sidebar">
+      <ul>
+        <li>
+          <a href="anasayfa.html"><i class="fas fa-home"></i> Ana Sayfa</a>
+        </li>
+        <li>
+          <a href="sözlük.html"> <i class="fas fa-search"></i> Sözlük </a>
+        </li>
+        <li>
+          <a href="quizler.html"> <i class="fas fa-pencil"></i> Quizler </a>
+        </li>
+        <li>
+          <a href="staj.html"> <i class="fas fa-hospital"></i> Staj </a>
+        </li>
+        <li>
+          <a href="pomodoro.html"> <i class="fas fa-clock"></i> Pomodoro </a>
+        </li>
+        <li>
+          <a href="#"><i class="fas fa-info-circle"></i> Hakkında</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="main" id="main">
+      <h2 class="quiz-category-title">Kemik Quizleri</h2>
+      <div class="quiz-container">
+        <div class="quiz-card" onclick="location.href='quizkemik1.html'">
+          <i class="fas fa-bone"></i>
+          <h3>Kemikler - 1</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+        <div class="quiz-card" onclick="location.href='quiz-kaslar.html'">
+          <i class="fas fa-bone"></i>
+          <h3>Kemikler - 2</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+        <div class="quiz-card" onclick="location.href='quiz-eklemler.html'">
+          <i class="fas fa-bone"></i>
+          <h3>Kemikler - 3</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+      </div>
+
+      <h2 class="quiz-category-title">Kas Quizleri</h2>
+      <div class="quiz-container">
+        <div class="quiz-card" onclick="location.href='quiz-dolaşım.html'">
+          <i class="fas fa-hand-fist"></i>
+          <h3>Kaslar - 1</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+        <div class="quiz-card" onclick="location.href='quiz-solunum.html'">
+          <i class="fas fa-hand-fist"></i>
+          <h3>Kaslar - 2</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+        <div class="quiz-card" onclick="location.href='quiz-sinir.html'">
+          <i class="fas fa-hand-fist"></i>
+          <h3>Kaslar - 3</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+      </div>
+
+      <h2 class="quiz-category-title">Eklem Quizleri</h2>
+      <div class="quiz-container">
+        <div class="quiz-card" onclick="location.href='quiz-dolaşım.html'">
+          <i class="fas fa-joint"></i>
+          <h3>Eklemler - 1</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+        <div class="quiz-card" onclick="location.href='quiz-solunum.html'">
+          <i class="fas fa-joint"></i>
+          <h3>Eklemler - 2</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+        <div class="quiz-card" onclick="location.href='quiz-sinir.html'">
+          <i class="fas fa-joint"></i>
+          <h3>Eklemler - 3</h3>
+          <p>10 soruluk mini test</p>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

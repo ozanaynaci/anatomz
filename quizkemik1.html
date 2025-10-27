@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Anatomoz - Kemikler Quiz-1</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Temel Sıfırlamalar ve Font */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family: "Montserrat", sans-serif;
+      }
+
+      body {
+        background-color: #eef2f5; /* Açık soft gri */
+        color: #2c3e50;
+        min-height: 100vh;
+      }
+
+      /* Renk Paleti */
+      /* Primary: #6b0251 (Mor), Secondary/Vurgu: #f0a500 (Sarı) */
+      /* Doğru: #27ae60 (Yeşil), Yanlış: #c0392b (Kırmızı) */
+
+      header {
+        background-color: #6b0251;
+        color: white;
+        padding: 16px 20px;
+        text-align: center;
+        font-size: 24px;
+        font-weight: 700;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .main {
+        max-width: 800px;
+        margin: 60px auto;
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      }
+
+      .quiz-title {
+        text-align: center;
+        color: #6b0251;
+        font-size: 28px;
+        margin-bottom: 30px;
+        font-weight: 800;
+      }
+
+      .question {
+        margin-bottom: 30px;
+        padding: 20px;
+        border-bottom: 1px solid #eee;
+        border-radius: 8px;
+        transition: background-color 0.3s;
+      }
+
+      .question h3 {
+        margin-bottom: 15px;
+        color: #2c3e50;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+
+      /* Seçenek Stili */
+      .options label {
+        display: block;
+        padding: 10px 15px;
+        margin: 8px 0;
+        cursor: pointer;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        transition: background-color 0.2s, border-color 0.2s;
+      }
+
+      .options label:hover {
+        background-color: #f7f7f7;
+        border-color: #f0a500;
+      }
+
+      .options input[type="radio"] {
+        margin-right: 10px;
+        accent-color: #6b0251; /* Radio buton rengi */
+      }
+
+      /* Geri bildirim Stilleri */
+      .options label.correct {
+        background-color: #e6ffe6; /* Açık yeşil arka plan */
+        border-color: #27ae60;
+        font-weight: 700;
+        color: #27ae60;
+      }
+
+      .options label.wrong {
+        background-color: #ffe6e6; /* Açık kırmızı arka plan */
+        border-color: #c0392b;
+        font-weight: 700;
+        color: #c0392b;
+      }
+
+      /* Ana Buton Stili (Kontrol/Yeniden Başla) */
+      .submit-button {
+        background-color: #6b0251;
+        color: white;
+        padding: 12px 24px;
+        font-size: 18px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin-top: 30px;
+        display: block;
+        width: 100%;
+        transition: background-color 0.3s, transform 0.2s;
+        font-weight: 700;
+      }
+
+      .submit-button:hover {
+        background-color: #f0a500;
+        color: #6b0251;
+        transform: translateY(-2px);
+      }
+
+      /* İkinci Buton Stili (Geri Dön) */
+      .back-button {
+        display: block;
+        width: 100%;
+        text-align: center;
+        margin-top: 15px;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #6b0251;
+        background-color: #fff;
+        border: 2px solid #6b0251;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background-color 0.3s, color 0.3s;
+      }
+
+      .back-button:hover {
+        background-color: #6b0251;
+        color: white;
+      }
+
+      .result {
+        margin-top: 30px;
+        font-size: 22px;
+        font-weight: 800;
+        text-align: center;
+        padding: 15px;
+        border-radius: 8px;
+        color: #6b0251;
+        border: 2px solid #6b0251;
+        background-color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Anatomoz - Kemikler Quiz-1</header>
+
+    <div class="main">
+      <h2 class="quiz-title">10 Soruluk Kemikler Testi</h2>
+      <form id="quizForm">
+        <div class="question" id="q-q1">
+          <h3>1. İnsanda en uzun kemik hangisidir?</h3>
+          <div class="options">
+            <label><input type="radio" name="q1" value="A" /> A) Humerus</label>
+            <label><input type="radio" name="q1" value="B" /> B) Femur</label>
+            <label><input type="radio" name="q1" value="C" /> C) Tibia</label>
+            <label><input type="radio" name="q1" value="D" /> D) Radius</label>
+            <label><input type="radio" name="q1" value="E" /> E) Ulna</label>
+          </div>
+        </div>
+
+        <div class="question" id="q-q2">
+          <h3>2. Omuz eklemini oluşturan kemikler hangileridir?</h3>
+          <div class="options">
+            <label
+              ><input type="radio" name="q2" value="A" /> A) Ulna ve
+              Radius</label
+            >
+            <label
+              ><input type="radio" name="q2" value="B" /> B) Scapula ve
+              Humerus</label
+            >
+            <label
+              ><input type="radio" name="q2" value="C" /> C) Klavikula ve
+              Sternum</label
+            >
+            <label
+              ><input type="radio" name="q2" value="D" /> D) Femur ve
+              Pelvis</label
+            >
+            <label
+              ><input type="radio" name="q2" value="E" /> E) Fibula ve
+              Tibia</label
+            >
+          </div>
+        </div>
+
+        <div class="question" id="q-q3">
+          <h3>3. Kafatası kemiklerinden hangisi hareketlidir?</h3>
+          <div class="options">
+            <label
+              ><input type="radio" name="q3" value="A" /> A) Os frontale</label
+            >
+            <label
+              ><input type="radio" name="q3" value="B" /> B) Os temporale</label
+            >
+            <label
+              ><input type="radio" name="q3" value="C" /> C) Mandibula</label
+            >
+            <label
+              ><input type="radio" name="q3" value="D" /> D) Maksilla</label
+            >
+            <label
+              ><input type="radio" name="q3" value="E" /> E) Os parietale</label
+            >
+          </div>
+        </div>
+
+        <div class="question" id="q-q4">
+          <h3>4. El bileği (carpal) kemiklerinin sayısı kaçtır?</h3>
+          <div class="options">
+            <label><input type="radio" name="q4" value="A" /> A) 5</label>
+            <label><input type="radio" name="q4" value="B" /> B) 7</label>
+            <label><input type="radio" name="q4" value="C" /> C) 8</label>
+            <label><input type="radio" name="q4" value="D" /> D) 10</label>
+            <label><input type="radio" name="q4" value="E" /> E) 14</label>
+          </div>
+        </div>
+
+        <div class="question" id="q-q5">
+          <h3>5. Pelvisin (leğen kemiği) ana parçaları nelerdir?</h3>
+          <div class="options">
+            <label
+              ><input type="radio" name="q5" value="A" /> A) İlium, Radius,
+              Ulna</label
+            >
+            <label
+              ><input type="radio" name="q5" value="B" /> B) İlium, İschium,
+              Pubis</label
+            >
+            <label
+              ><input type="radio" name="q5" value="C" /> C) Sakrum, Koksiks,
+              Femur</label
+            >
+            <label
+              ><input type="radio" name="q5" value="D" /> D) Tibia, Fibula,
+              Patella</label
+            >
+            <label
+              ><input type="radio" name="q5" value="E" /> E) Sternum, Kosta,
+              Klavikula</label
+            >
+          </div>
+        </div>
+
+        <div class="question" id="q-q6">
+          <h3>6. Omurgadaki toplam omur sayısı kaçtır?</h3>
+          <div class="options">
+            <label><input type="radio" name="q6" value="A" /> A) 28</label>
+            <label><input type="radio" name="q6" value="B" /> B) 30</label>
+            <label><input type="radio" name="q6" value="C" /> C) 31</label>
+            <label><input type="radio" name="q6" value="D" /> D) 33</label>
+            <label><input type="radio" name="q6" value="E" /> E) 35</label>
+          </div>
+        </div>
+
+        <div class="question" id="q-q7">
+          <h3>7. Vücudun en küçük kemiği nerede bulunur?</h3>
+          <div class="options">
+            <label><input type="radio" name="q7" value="A" /> A) Burun</label>
+            <label
+              ><input type="radio" name="q7" value="B" /> B) El bileği</label
+            >
+            <label><input type="radio" name="q7" value="C" /> C) Kulak</label>
+            <label><input type="radio" name="q7" value="D" /> D) Ayak</label>
+            <label><input type="radio" name="q7" value="E" /> E) Boyun</label>
+          </div>
+        </div>
+
+        <div class="question" id="q-q8">
+          <h3>8. Yassı kemiklere örnek hangisidir?</h3>
+          <div class="options">
+            <label><input type="radio" name="q8" value="A" /> A) Femur</label>
+            <label
+              ><input type="radio" name="q8" value="B" /> B) Vertebra</label
+            >
+            <label><input type="radio" name="q8" value="C" /> C) Scapula</label>
+            <label><input type="radio" name="q8" value="D" /> D) Falanks</label>
+            <label><input type="radio" name="q8" value="E" /> E) Talus</label>
+          </div>
+        </div>
+
+        <div class="question" id="q-q9">
+          <h3>9. Dış kulak yolu çevresinde yer alan kemik hangisidir?</h3>
+          <div class="options">
+            <label
+              ><input type="radio" name="q9" value="A" /> A) Os frontale</label
+            >
+            <label
+              ><input type="radio" name="q9" value="B" /> B) Os
+              occipitale</label
+            >
+            <label
+              ><input type="radio" name="q9" value="C" /> C) Os temporale</label
+            >
+            <label
+              ><input type="radio" name="q9" value="D" /> D) Os
+              ethmoidale</label
+            >
+            <label
+              ><input type="radio" name="q9" value="E" /> E) Os
+              sphenoidale</label
+            >
+          </div>
+        </div>
+
+        <div class="question" id="q-q10">
+          <h3>10. Kaval kemiği olarak bilinen kemik hangisidir?</h3>
+          <div class="options">
+            <label><input type="radio" name="q10" value="A" /> A) Radius</label>
+            <label><input type="radio" name="q10" value="B" /> B) Fibula</label>
+            <label
+              ><input type="radio" name="q10" value="C" /> C) Patella</label
+            >
+            <label><input type="radio" name="q10" value="D" /> D) Tibia</label>
+            <label
+              ><input type="radio" name="q10" value="E" /> E) Humerus</label
+            >
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="submit-button"
+          id="submitBtn"
+          onclick="finishExam()"
+        >
+          Cevapları Kontrol Et
+        </button>
+        <div id="result" class="result" style="display: none"></div>
+
+        <a href="quizler.html" class="back-button">
+          <i class="fas fa-arrow-left"></i> Ana Quizler Sayfasına Geri Dön
+        </a>
+      </form>
+    </div>
+
+    <script>
+      // Doğru cevap anahtarı
+      const correctAnswers = {
+        q1: "B", // Femur
+        q2: "B", // Scapula ve Humerus
+        q3: "C", // Mandibula
+        q4: "C", // 8
+        q5: "B", // İlium, İschium, Pubis
+        q6: "D", // 33
+        q7: "C", // Kulak (üzengi kemiği)
+        q8: "C", // Scapula
+        q9: "C", // Os temporale
+        q10: "D", // Tibia
+      };
+
+      let quizFinished = false;
+
+      function finishExam() {
+        const form = document.getElementById("quizForm");
+        const submitBtn = document.getElementById("submitBtn");
+        const resultDiv = document.getElementById("result");
+        let score = 0;
+        let total = Object.keys(correctAnswers).length;
+
+        // Eğer sınav zaten bittiyse (kontrol edildiyse), formu sıfırla
+        if (quizFinished) {
+          form.reset();
+          resetQuizDisplay();
+          submitBtn.innerText = "Cevapları Kontrol Et";
+          resultDiv.style.display = "none";
+          quizFinished = false;
+          return;
+        }
+
+        // Tüm soruların üzerinden geç
+        for (let key in correctAnswers) {
+          const questionDiv = document.getElementById(`q-${key}`);
+          const selected = form.querySelector(`input[name="${key}"]:checked`);
+          const correctAnswerValue = correctAnswers[key];
+
+          // Önceki geri bildirim sınıflarını temizle ve kilitler
+          questionDiv.querySelectorAll("label").forEach((label) => {
+            label.classList.remove("correct", "wrong");
+            label.style.pointerEvents = "none"; // Cevaplar kilitlensin
+          });
+
+          // Eğer cevap seçilmişse
+          if (selected) {
+            const selectedLabel = selected.parentNode;
+
+            if (selected.value === correctAnswerValue) {
+              score++;
+              selectedLabel.classList.add("correct");
+            } else {
+              selectedLabel.classList.add("wrong");
+
+              // Yanlışsa, doğru şıkkı da yeşil yap
+              const correctLabel = form.querySelector(
+                `input[name="${key}"][value="${correctAnswerValue}"]`
+              ).parentNode;
+              correctLabel.classList.add("correct");
+            }
+          } else {
+            // Cevaplanmamışsa sadece doğru şıkkı göster
+            const correctLabel = form.querySelector(
+              `input[name="${key}"][value="${correctAnswerValue}"]`
+            ).parentNode;
+            correctLabel.classList.add("correct");
+          }
+        }
+
+        // Sonucu göster
+        const resultText = `Tebrikler! Puanınız: ${score} / ${total}`;
+        resultDiv.innerText = resultText;
+        resultDiv.style.display = "block";
+        submitBtn.innerText = "Yeniden Başla";
+        quizFinished = true;
+      }
+
+      function resetQuizDisplay() {
+        const form = document.getElementById("quizForm");
+        form.querySelectorAll("label").forEach((label) => {
+          label.classList.remove("correct", "wrong");
+          label.style.pointerEvents = "auto"; // Tekrar aktif et
+        });
+      }
+    </script>
+  </body>
+</html>

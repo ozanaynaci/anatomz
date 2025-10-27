@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Anatomoz - NSTEMI Vaka Simülasyonu</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Temel Sıfırlamalar ve Font */
+      * {
+        box-sizing: border-box;
+        font-family: "Montserrat", sans-serif;
+      }
+
+      body {
+        background-color: #eef2f5; /* Açık arka plan - Anatomoz standardı */
+        color: #2c3e50;
+        margin: 0;
+        padding: 40px 20px;
+        min-height: 100vh;
+      }
+
+      /* Renk Paleti: Primary: #6b0251 (Mor), Secondary/Vurgu: #f0a500 (Sarı) */
+
+      /* Ana Kapsayıcı */
+      .main-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        padding: 30px 40px;
+      }
+
+      h1 {
+        color: #6b0251;
+        text-align: center;
+        font-size: 32px;
+        font-weight: 800;
+        margin-bottom: 30px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #f0a500;
+      }
+
+      h2 {
+        color: #6b0251;
+        font-size: 24px;
+        font-weight: 700;
+        margin-top: 30px;
+        margin-bottom: 15px;
+        text-align: left;
+      }
+
+      h3 {
+        color: #2c3e50;
+        font-size: 18px;
+        font-weight: 600;
+        margin-top: 20px;
+        margin-bottom: 10px;
+        border-left: 3px solid #f0a500;
+        padding-left: 10px;
+      }
+
+      /* Vaka Bilgileri Stili (Kart) */
+      .case-info {
+        background: #fdfdff;
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 25px;
+      }
+
+      .case-info p {
+        margin-bottom: 8px;
+        line-height: 1.5;
+      }
+
+      .case-info ul {
+        list-style-type: none;
+        padding-left: 0;
+      }
+
+      .case-info ul li {
+        margin-bottom: 5px;
+        font-size: 15px;
+        border-left: 3px solid #6b0251;
+        padding-left: 10px;
+        margin-left: 5px;
+      }
+
+      /* ANAMNEZ SORU BUTONLARI */
+      .anamnez-sorular {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+      }
+
+      .anamnez-sorular button {
+        background-color: #f0a500;
+        color: #6b0251;
+        border: 1px solid #f0a500;
+        padding: 10px 18px;
+        border-radius: 25px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.2s, opacity 0.2s;
+        text-transform: uppercase;
+      }
+
+      .anamnez-sorular button:hover {
+        background-color: #ffc107;
+        transform: translateY(-1px);
+      }
+
+      .anamnez-sorular button:disabled {
+        background-color: #ccc;
+        color: #777;
+        cursor: not-allowed;
+        opacity: 0.7;
+      }
+
+      /* DİYALOG ALANI VE BALONCUKLAR */
+      #dialogueLog {
+        max-height: 400px;
+        overflow-y: auto;
+        padding: 15px;
+        background-color: #f9f9f9; /* Diyalog logu için hafif arka plan */
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .dialogue-message {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        animation: fadeIn 0.5s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .dialogue-message i {
+        font-size: 24px;
+        margin-top: 10px;
+        flex-shrink: 0;
+      }
+
+      /* Doktor (Sağdaki Baloncuk) */
+      .doctor {
+        justify-content: flex-end; /* Sağa hizala */
+      }
+      .doctor i {
+        order: 2; /* İkonu sağa al */
+        color: #f0a500;
+        margin-left: 10px;
+      }
+      .doctor .bubble {
+        order: 1; /* Baloncuğu sola al */
+        background-color: #f0a500;
+        color: #6b0251;
+        border-radius: 15px 15px 0 15px;
+        margin-right: 0; /* Boşluğu kaldır */
+        margin-left: 10px; /* Soldan boşluk */
+      }
+
+      /* Hasta (Soldaki Baloncuk) */
+      .patient {
+        justify-content: flex-start; /* Sola hizala */
+      }
+      .patient i {
+        order: 1; /* İkonu sola al */
+        color: #6b0251;
+        margin-right: 10px;
+      }
+      .patient .bubble {
+        order: 2; /* Baloncuğu sağa al */
+        background-color: #6b0251;
+        color: white;
+        border-radius: 15px 15px 15px 0;
+        margin-left: 0; /* Boşluğu kaldır */
+        margin-right: 10px; /* Sağdan boşluk */
+      }
+
+      /* Baloncuk Ortak Stili */
+      .bubble {
+        padding: 12px 18px;
+        max-width: 75%;
+        line-height: 1.5;
+        word-wrap: break-word;
+        font-size: 15px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .patient-initial {
+        color: #2c3e50;
+        font-style: italic;
+      }
+
+      /* QUIZ VE SEÇENEKLER STİLİ */
+      .section {
+        background: #f9f9f9;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 30px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      }
+
+      label {
+        display: block;
+        margin: 10px 0;
+        padding: 12px 15px;
+        cursor: pointer;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        transition: background-color 0.2s, border-color 0.2s;
+        font-weight: 500;
+        color: #2c3e50;
+      }
+
+      label:hover {
+        background-color: #fff8e1;
+        border-color: #f0a500;
+      }
+
+      input[type="checkbox"],
+      input[type="radio"] {
+        margin-right: 12px;
+        accent-color: #6b0251;
+      }
+
+      /* Değerlendirme Butonu */
+      #vakaForm button {
+        background-color: #6b0251;
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        border-radius: 30px;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        display: block;
+        width: 80%;
+        max-width: 400px;
+        margin: 30px auto 0;
+        transition: background-color 0.3s, transform 0.2s;
+      }
+
+      #vakaForm button:hover {
+        background-color: #f0a500;
+        color: #6b0251;
+        transform: translateY(-2px);
+      }
+
+      /* Sonuç ve Geri Bildirim */
+      #result {
+        text-align: center;
+        margin-top: 30px;
+        padding: 20px;
+        border: 2px solid #6b0251;
+        border-radius: 10px;
+        background-color: #f8f8f8;
+      }
+
+      #result h2 {
+        color: #6b0251;
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+
+      #result p {
+        color: #2c3e50;
+      }
+
+      .feedback {
+        text-align: left;
+        padding: 10px;
+        border-top: 1px solid #eee;
+        font-size: 15px;
+        line-height: 1.8;
+        color: #2c3e50;
+      }
+
+      .feedback .correct {
+        color: #27ae60;
+        font-weight: 600;
+      }
+      .feedback .wrong {
+        color: #c0392b;
+        font-weight: 600;
+      }
+      .feedback .neutral {
+        color: #f0a500;
+        font-weight: 600;
+      }
+
+      /* Geri Dön Butonu */
+      .back-button-container {
+        text-align: center;
+        margin-top: 40px;
+      }
+
+      .back-button {
+        display: inline-block;
+        padding: 12px 30px;
+        font-size: 16px;
+        font-weight: 600;
+        color: white;
+        background-color: #6b0251;
+        border: 2px solid #6b0251;
+        border-radius: 30px;
+        text-decoration: none;
+        transition: background-color 0.3s, color 0.3s, transform 0.2s;
+      }
+
+      .back-button:hover {
+        background-color: #f0a500;
+        color: #6b0251;
+        transform: translateY(-2px);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-container">
+      <h1><i class="fas fa-microscope"></i> KLİNİK DİYALOG SİMÜLASYONU</h1>
+
+      <div class="case-info">
+        <h2>Hasta Başvuru Bilgileri (ACİL)</h2>
+        <p>
+          <i class="fas fa-user-injured" style="color: #f0a500"></i>
+          <strong>Hasta:</strong> Ahmet K., 62 yaşında erkek.
+        </p>
+        <p>
+          <i class="fas fa-comment-medical" style="color: #f0a500"></i>
+          <strong>İlk Şikayet:</strong> "Dün geceden beri göğsümde **baskı**
+          hissediyorum. Sabah yürüyüşte şiddetlendi ve sol koluma yayıldı. Soğuk
+          terleme ve nefes darlığı oldu.”
+        </p>
+      </div>
+
+      <div class="section">
+        <h2>Adım 1: Anamnez Soruları</h2>
+        <p>Hayati bilgileri ortaya çıkarmak için bir soruya tıklayın:</p>
+
+        <div class="anamnez-sorular">
+          <button
+            type="button"
+            data-question-id="q1"
+            onclick="askQuestion('q1', 'Ağrının Karakteristiği?')"
+          >
+            Ağrının Karakteristiği?
+          </button>
+          <button
+            type="button"
+            data-question-id="q2"
+            onclick="askQuestion('q2', 'Efor/İstirahat İlişkisi?')"
+          >
+            Efor/İstirahat İlişkisi?
+          </button>
+          <button
+            type="button"
+            data-question-id="q3"
+            onclick="askQuestion('q3', 'Daha Önce Benzer Şikayet?')"
+          >
+            Daha Önce Benzer Şikayet?
+          </button>
+          <button
+            type="button"
+            data-question-id="q4"
+            onclick="askQuestion('q4', 'Eşlik Eden Diğer Semptomlar?')"
+          >
+            Eşlik Eden Diğer Semptomlar?
+          </button>
+          <button
+            type="button"
+            data-question-id="q5"
+            onclick="askQuestion('q5', 'Risk Faktörleri/Aile Öyküsü?')"
+          >
+            Risk Faktörleri/Aile Öyküsü?
+          </button>
+        </div>
+
+        <h3><i class="fas fa-comments"></i> Diyalog Akışı:</h3>
+        <div id="dialogueLog">
+          <div class="dialogue-message patient patient-initial">
+            <i class="fas fa-user-injured"></i>
+            <div class="bubble">
+              Doktor, gerçekten çok kötüyüm. Lütfen yardım edin.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="case-info">
+        <h2>
+          <i class="fas fa-stethoscope"></i> Fizik Muayene ve Tetkik Planı
+        </h2>
+        <ul>
+          <li>
+            <strong>Görünüm:</strong> Bilinç açık, ajite. Cilt soğuk ve nemli.
+          </li>
+          <li>
+            <strong>Vital Bulgular:</strong> Nabız 96/dk, TA 140/85, Solunum
+            22/dk.
+          </li>
+          <li>
+            <strong>Akciğer:</strong> Bazen bilateral raller (Konjestif Kalp
+            Yetmezliği şüphesi).
+          </li>
+          <li>
+            <strong>PLAN:</strong> EKG ve Kardiyak Troponin derhal istenmelidir.
+          </li>
+        </ul>
+      </div>
+
+      <form id="vakaForm">
+        <div class="section">
+          <h2>Adım 2: Hangi Tanıyı Düşünürsünüz?</h2>
+          <label
+            ><input type="radio" name="tanı" value="nstemi" /> Akut Koroner
+            Sendrom: NSTEMI (Non-ST Elevasyonlu MI)</label
+          >
+          <label
+            ><input type="radio" name="tanı" value="anjina" /> Stabil Anjina
+            Pektoris</label
+          >
+          <label
+            ><input type="radio" name="tanı" value="perikardit" /> Akut
+            Perikardit</label
+          >
+          <label
+            ><input type="radio" name="tanı" value="embol" /> Pulmoner
+            Emboli</label
+          >
+        </div>
+
+        <div class="section">
+          <h2>Adım 3: Başlatacağınız İlk Tedaviler (AKS Protokolü)</h2>
+          <label
+            ><input type="checkbox" name="tedavi" value="asa" /> ASA (Aspirin -
+            Çiğneme dozu)</label
+          >
+          <label
+            ><input type="checkbox" name="tedavi" value="nitrat" />
+            Nitrogliserin (Dil altı veya İV infüzyon)</label
+          >
+          <label
+            ><input type="checkbox" name="tedavi" value="opiod" /> Opiod
+            (Morfin/Meperidin)</label
+          >
+          <label
+            ><input type="checkbox" name="tedavi" value="anksiyolitik" />
+            Anksiyolitik</label
+          >
+          <label
+            ><input type="checkbox" name="tedavi" value="antibiyotik" /> Geniş
+            Spektrumlu Antibiyotik</label
+          >
+        </div>
+
+        <button type="button" onclick="puanla(this)">
+          Klinik Kararımı Değerlendir <i class="fas fa-check-double"></i>
+        </button>
+      </form>
+
+      <div id="result"></div>
+    </div>
+
+    <div class="back-button-container">
+      <a href="kardiyolojivaka.html" class="back-button">
+        <i class="fas fa-arrow-left"></i> Kardiyoloji Vakalarına Dön
+      </a>
+    </div>
+
+    <script>
+      // Hastanın Sorulara Vereceği Cevaplar
+      const patientAnswers = {
+        q1: "Ağrı dün gece uyurken başladı, baskı şeklinde ve sol koluma yayıldı. Kalp krizi gibi hissettiriyor.",
+        q2: "İstirahatle biraz hafifler gibi oluyor ama tamamen geçmiyor. Ağrı eforla net olarak artıyor.",
+        q3: "Yaklaşık 6 ay önce çok daha hafif bir baskı hissetmiştim, o zaman kendiliğinden geçtiği için doktora gitmedim.",
+        q4: "Soğuk terleme, bulantı ve hafif baş dönmesi de eşlik etti. Özellikle ağrı şiddetlenince oluyor.",
+        q5: "Babam 58 yaşında kalp krizinden vefat etti. Benim tansiyonum ve kolesterolüm yüksek ve 40 yıldır sigara kullanıyorum.",
+      };
+
+      // İnteraktif Anamnez Fonksiyonu
+      function askQuestion(questionId, questionText) {
+        const dialogueLog = document.getElementById("dialogueLog");
+        const button = document.querySelector(
+          `button[data-question-id="${questionId}"]`
+        );
+
+        if (button.disabled) return; // Zaten sorulmuşsa bir şey yapma
+
+        // 1. Doktor (Kullanıcı) Mesajını Oluştur
+        const doctorMessage = document.createElement("div");
+        doctorMessage.classList.add("dialogue-message", "doctor");
+        doctorMessage.innerHTML = `
+            <div class="bubble">${questionText}</div>
+            <i class="fas fa-user-md"></i>
+        `;
+        dialogueLog.appendChild(doctorMessage);
+
+        // 2. Hasta Cevabını Oluştur
+        const patientMessage = document.createElement("div");
+        patientMessage.classList.add("dialogue-message", "patient");
+        patientMessage.innerHTML = `
+            <i class="fas fa-user-injured"></i>
+            <div class="bubble">${patientAnswers[questionId]}</div>
+        `;
+
+        // Cevabı biraz gecikmeli göster (konuşma simülasyonu)
+        setTimeout(() => {
+          dialogueLog.appendChild(patientMessage);
+          // Scroll'u en alta kaydır
+          dialogueLog.scrollTop = dialogueLog.scrollHeight;
+        }, 300);
+
+        // Sorulan soruyu devre dışı bırak
+        button.disabled = true;
+
+        // Scroll'u hemen kaydır ki doktorun sorusu görünsün
+        dialogueLog.scrollTop = dialogueLog.scrollHeight;
+      }
+
+      // Puanlama Fonksiyonu (Adım 2 ve 3 için)
+      function puanla() {
+        let puan = 0;
+        let geriBildirim = "";
+        const maxPuan = 17; // (EKG/Troponin:6) + NSTEMI:5 + ASA:3 + Nitrat:3
+        const finalMaxPuan = maxPuan + 2; // Anamnez bonusu dahil
+
+        // --- Puanlama Başlangıcı ---
+
+        // 1. Anamnez Puanı (Bonus)
+        const totalQuestions = 5;
+        const askedQuestions = document.querySelectorAll(
+          ".anamnez-sorular button:disabled"
+        ).length;
+
+        if (askedQuestions === totalQuestions) {
+          puan += 2;
+          geriBildirim += `<span class="correct">⭐ Anamnez: Başarı (+2 puan) - Tüm kritik anamnez bilgileri alındı.</span><br>`;
+        } else {
+          geriBildirim += `<span class="wrong">❌ Anamnez: Eksik (-2 puan) - Hastanın öyküsünde eksik bilgiler var (${
+            totalQuestions - askedQuestions
+          } soru eksik).</span><br>`;
+          puan -= 2;
+        }
+
+        // 2. Tetkik Puanı (Zorunlu)
+        puan += 6;
+        geriBildirim += `<span class="correct">✅ EKG ve Troponin: Başarı (+6 puan) - AKS'de zorunlu temel tetkikler doğru kabul edildi.</span><br>`;
+
+        // 3. Tanı Puanı (Adım 2)
+        const tani = document.querySelector('input[name="tanı"]:checked');
+        if (tani) {
+          if (tani.value === "nstemi") {
+            puan += 5;
+            geriBildirim += `<span class="correct">✅ Tanı: NSTEMI. (+5 puan) - En olası ve ciddi tanı.</span><br>`;
+          } else {
+            puan -= 3;
+            geriBildirim += `<span class="wrong">❌ Tanı: Yanlış. (-3 puan) - Klinik tablo AKS'ye işaret ediyor.</span><br>`;
+          }
+        } else {
+          puan -= 3;
+          geriBildirim += `<span class="wrong">❌ Tanı: Seçim yapılmadı. (-3 puan).</span><br>`;
+        }
+
+        // 4. Tedavi Puanı (Adım 3)
+        const tedaviler = document.querySelectorAll(
+          'input[name="tedavi"]:checked'
+        );
+        const secilenTedaviler = Array.from(tedaviler).map((el) => el.value);
+
+        // ASA
+        if (secilenTedaviler.includes("asa")) {
+          puan += 3;
+          geriBildirim += `<span class="correct">✅ ASA: Başlatıldı (+3 puan) - Antiplatelet tedavinin temel taşı.</span><br>`;
+        } else {
+          geriBildirim += `<span class="wrong">❌ ASA: Başlatılmadı. (0 puan) - Hayati tedavi atlandı.</span><br>`;
+        }
+
+        // Nitrogliserin
+        if (secilenTedaviler.includes("nitrat")) {
+          puan += 3;
+          geriBildirim += `<span class="correct">✅ Nitrogliserin: Başlatıldı (+3 puan) - Ağrı kontrolü ve vazodilatasyon için kritik.</span><br>`;
+        } else {
+          geriBildirim += `<span class="wrong">❌ Nitrogliserin: Başlatılmadı. (0 puan).</span><br>`;
+        }
+
+        // Opiod (Morfin)
+        if (secilenTedaviler.includes("opiod")) {
+          geriBildirim += `<span class="neutral">⚠️ Opiod: Başlatıldı (0 puan) - Ağrının devamı için faydalı, ancak zorunlu ilk 2 ilaç değil.</span><br>`;
+        }
+
+        // Anksiyolitik
+        if (secilenTedaviler.includes("anksiyolitik")) {
+          puan -= 3;
+          geriBildirim += `<span class="wrong">❌ Anksiyolitik: Temel tedavi değil. (-3 puan).</span><br>`;
+        }
+
+        // Antibiyotik
+        if (secilenTedaviler.includes("antibiyotik")) {
+          puan -= 3;
+          geriBildirim += `<span class="wrong">❌ Antibiyotik: Gereksiz. (-3 puan).</span><br>`;
+        }
+
+        // --- Sonuç Raporu Oluşturma ---
+        const sonucDiv = document.getElementById("result");
+        const yuzde = (puan / finalMaxPuan) * 100;
+
+        let finalYorum = "";
+        if (yuzde >= 90) {
+          finalYorum =
+            "Mükemmel! Klinik sürecin her adımını başarıyla yönettiniz.";
+        } else if (yuzde >= 70) {
+          finalYorum =
+            "Çok Başarılı! Temel AKS yönetimini doğru uyguladınız, ancak bazı detayları kaçırdınız.";
+        } else {
+          finalYorum =
+            "Tekrar Gözden Geçirin. Bu hastanın hayatı tehlikede olabilir. Yönetiminizi iyileştirin.";
+        }
+
+        sonucDiv.innerHTML = `
+            <h2><i class="fas fa-clipboard-check"></i> SONUÇ RAPORU</h2>
+            <p style="font-size: 20px;">Toplam Puanınız: <strong>${puan} / ${finalMaxPuan}</strong> (Başarı: %${yuzde.toFixed(
+          1
+        )})</p>
+            <p style="font-style: italic; font-weight: 500; color: #6b0251">${finalYorum}</p>
+            <h3 style="color: #2c3e50; margin-top: 20px;">Detaylı Geri Bildirim:</h3>
+            <div class="feedback">${geriBildirim}</div>
+        `;
+      }
+    </script>
+  </body>
+</html>
